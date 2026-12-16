@@ -89,7 +89,7 @@ node --check backend/models.js
 ## Vercel deployment
 
 1. Push the repository to GitHub and import it in Vercel.
-2. Configure the project for the included root `vercel.json` (static frontend plus Node API function).
+2. For a single project, use the included root `vercel.json` (static frontend plus Node API function). For separate Vercel projects, set the frontend root to `frontend` and the API root to `backend`; the backend includes its own routing config.
 3. Add `MONGODB_URI`, a strong `JWT_SECRET`, `CLIENT_URL`, and `NODE_ENV=production` in Vercel project environment variables.
 4. Configure the frontend's `VITE_API_URL` to the deployed API base URL (for a single-domain deployment, `/api`).
 5. Configure a persistent cloud storage provider before accepting evidence uploads in production. Do not rely on the API function's local `uploads/` directory.
