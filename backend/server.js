@@ -444,7 +444,7 @@ app.get('/api/public/departments', async (_req, res) => {
 });
 
 app.use((error, _req, res, _next) => {
-  console.error(error);
+  console.error(`${error.name || 'Error'}: ${String(error.message || 'An unexpected server error occurred').replace(/mongodb(?:\+srv)?:\/\/[^\s"'<>]+/gi, '[MongoDB URI redacted]')}`);
   const status = error.status || error.statusCode || (error instanceof multer.MulterError ? 400 : error.code === 11000 ? 409 : 500);
   res.status(status).json({ message: status >= 500 ? 'An unexpected server error occurred' : error.message });
 });
@@ -455,6 +455,10 @@ async function start() {
   console.log('MongoDB connected');
   app.listen(port, () => console.log(`API listening on http://localhost:${port}`));
 }
-if (!process.env.VERCEL) start().catch(error => { console.error(error); process.exit(1); });
+if (!process.env.VERCEL) start().catch(error => {
+  const message = String(error.message || 'Startup failed').replace(/mongodb(?:\+srv)?:\/\/[^\s"'<>]+/gi, '[MongoDB URI redacted]');
+  console.error(`${error.name || 'Error'}: ${message}`);
+  process.exit(1);
+});
 
 export default app;
