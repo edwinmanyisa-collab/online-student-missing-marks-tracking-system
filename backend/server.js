@@ -41,10 +41,12 @@ if (cloudConfigured) {
   });
 }
 
-const localStorage = multer.diskStorage({
-  destination: uploadDir,
-  filename: (_req, file, cb) => cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${path.extname(file.originalname)}`)
-});
+const localStorage = process.env.VERCEL
+  ? multer.memoryStorage()
+  : multer.diskStorage({
+    destination: uploadDir,
+    filename: (_req, file, cb) => cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${path.extname(file.originalname)}`)
+  });
 const cloudStorage = {
   _handleFile(_req, file, callback) {
     const extension = path.extname(file.originalname).slice(1).toLowerCase();
