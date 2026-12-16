@@ -25,7 +25,11 @@ export default function LoginPage() {
     </div>
     <section className="auth-form-wrap">
       <form className="auth-form" onSubmit={submit}>
-        <div className="form-eyebrow">STUDENT & STAFF ACCESS</div><h2>Sign in</h2><p className="form-intro">Use your registered email address to continue.</p>
+        <div className="auth-tabs" role="tablist" aria-label="Account access">
+          <Link className="auth-tab active" to="/login" aria-current="page">Login</Link>
+          <Link className="auth-tab" to="/register">Register</Link>
+        </div>
+        <div className="form-eyebrow">STUDENT & STAFF ACCESS</div><h2>Welcome back!</h2><p className="form-intro">Login to your account using your registered email address.</p>
         {error && <div className="form-alert">{error}</div>}
         <label>Email address<span className="input-wrap"><Mail size={18} /><input type="email" autoComplete="email" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" /></span></label>
         <label>Password<span className="input-wrap"><LockKeyhole size={18} /><input type="password" autoComplete="current-password" required value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="Enter your password" /></span></label>

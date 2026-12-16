@@ -166,23 +166,33 @@ export default function DashboardPage() {
   const staff = user.role !== 'student';
   return <div className="dashboard-shell">
     <aside className={`dashboard-sidebar ${mobileNav ? 'sidebar-open' : ''}`}>
-      <Link className="brand dashboard-brand" to="/"><span className="brand-mark"><BookOpen size={22} /></span><span className="brand-copy"><strong>MASENO</strong><small>Academic services</small></span></Link>
-      <div className="sidebar-label">WORKSPACE</div>
-      <button className="sidebar-link active"><LayoutDashboard size={18} /> Overview</button>
-      <button className="sidebar-link" onClick={() => document.querySelector('.claims-panel')?.scrollIntoView({ behavior: 'smooth' })}><ClipboardList size={18} /> {staff ? 'Claims inbox' : 'My claims'}<span className="side-count">{claims.length}</span></button>
+      <Link className="brand dashboard-brand" to="/"><span className="brand-mark"><BookOpen size={22} /></span><span className="brand-copy"><strong>MASENO UNIVERSITY</strong><small>Student services</small></span></Link>
+      <div className="sidebar-label">MAIN MENU</div>
+      <button className="sidebar-link active"><LayoutDashboard size={18} /> Dashboard</button>
+      {user.role === 'student' && <button className="sidebar-link" onClick={() => { setShowForm(true); setMobileNav(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><FilePlus2 size={18} /> Submit Claim</button>}
+      <button className="sidebar-link" onClick={() => document.querySelector('.claims-panel')?.scrollIntoView({ behavior: 'smooth' })}><ClipboardList size={18} /> {staff ? 'Claims Inbox' : 'My Claims'}<span className="side-count">{claims.length}</span></button>
+      <button className="sidebar-link" onClick={() => document.querySelector('.claims-panel')?.scrollIntoView({ behavior: 'smooth' })}><Activity size={18} /> Track Status</button>
       <button className="sidebar-link" onClick={() => document.querySelector('.bottom-widgets')?.scrollIntoView({ behavior: 'smooth' })}><Bell size={18} /> Notifications{notifications.filter(n => !n.isRead).length > 0 && <span className="notification-dot" />}</button>
-      {user.role === 'admin' && <button className="sidebar-link" onClick={() => document.querySelector('.admin-management')?.scrollIntoView({ behavior: 'smooth' })}><Users size={18} /> Administration</button>}
+      {user.role === 'admin' && <>
+        <div className="sidebar-label">ADMINISTRATION</div>
+        <button className="sidebar-link" onClick={() => document.querySelector('.admin-table-card')?.scrollIntoView({ behavior: 'smooth' })}><Users size={18} /> Users</button>
+        <button className="sidebar-link" onClick={() => document.querySelector('.admin-forms-grid')?.scrollIntoView({ behavior: 'smooth' })}><BookOpen size={18} /> Departments</button>
+        <button className="sidebar-link" onClick={() => document.querySelector('.admin-forms-grid')?.scrollIntoView({ behavior: 'smooth' })}><ClipboardList size={18} /> Course Units</button>
+        <button className="sidebar-link" onClick={() => document.querySelector('.claims-panel')?.scrollIntoView({ behavior: 'smooth' })}><FileText size={18} /> Reports</button>
+        <button className="sidebar-link" onClick={() => document.querySelector('.audit-list')?.scrollIntoView({ behavior: 'smooth' })}><Activity size={18} /> Audit Logs</button>
+      </>}
       <div className="sidebar-bottom">
         <div className="sidebar-help"><CircleHelp size={18} /><div><strong>Need help?</strong><small>Contact your department</small></div></div>
         <button className="sidebar-logout" onClick={signOut}><LogOut size={17} /> Sign out</button>
+        <button className="sidebar-link profile-link" onClick={() => document.querySelector('.sidebar-profile')?.scrollIntoView({ behavior: 'smooth' })}><Users size={18} /> My Profile</button>
         <div className="sidebar-profile"><span className="profile-avatar">{user.fullName.split(' ').map(n => n[0]).slice(0, 2).join('')}</span><span><strong>{user.fullName}</strong><small>{roleNames[user.role] || user.role}</small></span></div>
       </div>
     </aside>
     {mobileNav && <button className="sidebar-scrim" onClick={() => setMobileNav(false)} aria-label="Close menu"><X /></button>}
     <main className="dashboard-main">
-      <header className="dashboard-topbar"><button className="dash-mobile-toggle" onClick={() => setMobileNav(!mobileNav)} aria-label="Open menu"><Menu size={20} /></button><div className="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div><div className="topbar-actions"><span className="today-label">{new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date())}</span><button className="icon-button" aria-label="Notifications"><Bell size={19} />{notifications.some(n => !n.isRead) && <i />}</button><span className="topbar-avatar">{user.fullName[0]}</span></div></header>
+      <header className="dashboard-topbar"><button className="dash-mobile-toggle" onClick={() => setMobileNav(!mobileNav)} aria-label="Open menu"><Menu size={20} /></button><div className="breadcrumb">Workspace <span>/</span> <strong>Dashboard</strong></div><div className="topbar-actions"><span className="today-label">{new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date())}</span><button className="icon-button" aria-label="Notifications"><Bell size={19} />{notifications.some(n => !n.isRead) && <i />}</button><span className="topbar-avatar">{user.fullName[0]}</span><span className="topbar-user"><strong>{user.fullName}</strong><small>{roleNames[user.role] || user.role}</small></span></div></header>
       <div className="dashboard-content">
-        <div className="welcome-row"><div><div className="form-eyebrow">{roleNames[user.role]?.toUpperCase()} WORKSPACE</div><h1>Good day, {user.fullName.split(' ')[0]}.</h1><p>Here’s the latest on your academic claims and updates.</p></div>{user.role === 'student' && <button className="button" onClick={() => setShowForm(true)}><FilePlus2 size={17} /> Submit a claim</button>}</div>
+        <div className="welcome-row"><div><div className="form-eyebrow">{roleNames[user.role]?.toUpperCase()} WORKSPACE</div><h1>{user.role === 'student' ? 'Student Dashboard' : `${roleNames[user.role] || 'User'} Dashboard`}</h1><p>Welcome back, {user.fullName}{user.registrationNumber ? ` (${user.registrationNumber})` : ''}</p></div>{user.role === 'student' && <button className="button" onClick={() => setShowForm(true)}><FilePlus2 size={17} /> Submit a claim</button>}</div>
         {error && <div className="form-alert">{error} <button className="inline-button" onClick={load}>Try again</button></div>}
         {notice && <div className="notice-banner"><CheckCircle2 size={18} />{notice}<button onClick={() => setNotice('')} aria-label="Dismiss">×</button></div>}
         <div className="stats-grid">
@@ -201,8 +211,7 @@ export default function DashboardPage() {
             { label: 'Total claims', value: claims.length, icon: ClipboardList, tint: 'blue' },
             { label: 'Pending', value: pending, icon: Activity, tint: 'amber' },
             { label: 'Under review', value: underReview, icon: ShieldCheck, tint: 'violet' },
-            { label: 'Resolved', value: resolved, icon: CheckCircle2, tint: 'green' },
-            { label: 'Rejected', value: rejected, icon: FileText, tint: 'rose' }
+            { label: 'Resolved', value: resolved, icon: CheckCircle2, tint: 'green' }
           ]).map(({ label, value, icon: Icon, tint }) => <article className="stat-card" key={label}><div className={`stat-icon ${tint}`}><Icon size={19} /></div><div className="stat-label">{label}</div><div className="stat-value">{loading ? '—' : value}</div><div className="stat-foot">Across your claims</div></article>)}
         </div>
 
@@ -236,7 +245,7 @@ export default function DashboardPage() {
         </section>}
 
         <section className="claims-panel">
-          <div className="panel-heading"><div><h2>{staff ? 'Claims requiring attention' : 'Your recent claims'}</h2><p>Review claim progress and recent changes.</p></div><div className="table-actions"><label className="search-field"><Search size={16} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search claims" /></label><button className="filter-button" onClick={exportClaims} disabled={!filtered.length}><ArrowDownToLine size={16} /> Export CSV</button></div></div>
+          <div className="panel-heading"><div><h2>{staff ? 'Claims requiring attention' : 'Recent complaints'}</h2><p>Review claim progress and recent changes.</p></div><div className="table-actions"><label className="search-field"><Search size={16} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search claims" /></label><button className="filter-button" onClick={exportClaims} disabled={!filtered.length}><ArrowDownToLine size={16} /> Export CSV</button></div></div>
           {loading ? <div className="table-empty"><span className="spinner" /> Loading claims…</div> : filtered.length ? <div className="table-overflow"><table><thead><tr><th>CLAIM REFERENCE</th><th>COURSE UNIT</th>{staff && <th>STUDENT</th>}<th>ASSESSMENT</th><th>SUBMITTED</th><th>STATUS</th>{staff && <th>ACTION</th>}</tr></thead><tbody>{filtered.map(claim => <tr key={claim._id}><td><button className="claim-ref-button" onClick={() => openClaim(claim._id)}><strong className="claim-ref">{claim.claimReference}</strong></button></td><td><strong>{claim.courseUnitCode}</strong><small className="table-sub">{claim.courseUnitTitle}</small></td>{staff && <td>{claim.student?.fullName}<small className="table-sub">{claim.student?.registrationNumber}</small></td>}<td>{claim.assessmentType}</td><td>{new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date(claim.createdAt))}</td><td><span className={`status-badge ${statusClass(claim.currentStatus)}`}><i />{claim.currentStatus}</span></td>{staff && <td>{user.role === 'hod' && claim.currentStatus === 'Submitted' ? <select className="action-select" value="" onChange={e => e.target.value && assignClaim(claim, e.target.value)} aria-label="Assign claim to lecturer"><option value="">Assign…</option>{lecturers.map(lecturer => <option key={lecturer._id} value={lecturer._id}>{lecturer.fullName}</option>)}</select> : <select className="action-select" value="" disabled={!statusOptions(claim).length} onChange={e => e.target.value && changeStatus(claim, e.target.value)} aria-label="Update claim status"><option value="">{statusOptions(claim).length ? 'Update…' : 'No action'}</option>{statusOptions(claim).map(status => <option key={status}>{status}</option>)}</select>}</td>}</tr>)}</tbody></table></div> : <div className="table-empty"><div className="empty-icon"><FileText size={22} /></div><strong>{query ? 'No matching claims' : 'No claims yet'}</strong><span>{query ? 'Try another search.' : staff ? 'Claims assigned to you will appear here.' : 'When you submit a claim, you can follow its progress here.'}</span>{!query && user.role === 'student' && <button className="text-link" onClick={() => setShowForm(true)}>Submit your first claim <ArrowRight size={16} /></button>}</div>}
         </section>
 
