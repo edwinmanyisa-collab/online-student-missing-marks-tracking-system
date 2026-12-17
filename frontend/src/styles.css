@@ -568,6 +568,7 @@ td strong{color:#354459;font-weight:600}
  .section{padding:58px 24px}
  .section-heading h2{font-size:30px}
  .about-band{grid-template-columns:44px 1fr;padding:37px 24px}
+ .auth-page{grid-template-columns:1fr}
  .auth-side{background-position:center 60%}
  .auth-form{padding:27px 23px}
  .auth-tabs{margin-bottom:22px}
